@@ -91,9 +91,36 @@ public struct AXWindow {
     /// アニメなし即時の移動+リサイズ。
     /// サイズ→位置→サイズの順で設定すると Chrome 等のズレが減る
     public func setFrame(_ frame: CGRect) {
-        setSize(frame.size)
-        setPosition(frame.origin)
-        setSize(frame.size)
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, Self.messagingTimeout)
+        let key = "AXEnhancedUserInterface" as CFString
+        var value: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(app, key, &value)
+        Self.withEnhancedUIDisabled(
+            currentValue: result == .success ? value : nil,
+            setEnabled: { enabled in
+                AXUIElementSetAttributeValue(app, key, enabled ? kCFBooleanTrue : kCFBooleanFalse)
+            }
+        ) {
+            setSize(frame.size)
+            setPosition(frame.origin)
+            setSize(frame.size)
+        }
+    }
+
+    /// 有効なままだと Chrome や Ghostty で位置がずれる。アプリ全体に作用するため、
+    /// 同期のフレーム書き込みだけを囲み、元の値が不明なら属性には書き込まない。
+    static func withEnhancedUIDisabled(
+        currentValue: CFTypeRef?, setEnabled: (Bool) -> AXError, _ writeFrame: () throws -> Void
+    ) rethrows {
+        guard let currentValue, CFGetTypeID(currentValue) == CFBooleanGetTypeID(),
+            CFEqual(currentValue, kCFBooleanTrue)
+        else { return try writeFrame() }
+
+        // -25208 (.notImplemented) でも値が変わるため、戻り値にかかわらず復元する。
+        _ = setEnabled(false)
+        defer { _ = setEnabled(true) }
+        try writeFrame()
     }
 
     public func setPosition(_ position: CGPoint) {
