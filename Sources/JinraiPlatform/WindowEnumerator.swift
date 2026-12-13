@@ -22,7 +22,16 @@ public enum WindowEnumerator {
         else { return [] }
 
         let focusedPid = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        return windows(from: list, focusedPid: focusedPid) {
+            NSRunningApplication(processIdentifier: $0)?.bundleIdentifier
+        }
+    }
 
+    static func windows(
+        from list: [[String: Any]], focusedPid: pid_t?, lookupBundleID: (pid_t) -> String?
+    ) -> [WindowInfo] {
+        // PID は再利用されるため、同じ列挙の中だけで問い合わせ結果を共有する。
+        var bundleIDs: [pid_t: String?] = [:]
         var results: [WindowInfo] = []
         for info in list {
             guard
@@ -44,7 +53,14 @@ public enum WindowEnumerator {
 
             let appName = info[kCGWindowOwnerName as String] as? String ?? ""
             let title = info[kCGWindowName as String] as? String ?? ""
-            let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+            let bundleID: String?
+            if let cached = bundleIDs[pid] {
+                bundleID = cached
+            } else {
+                bundleID = lookupBundleID(pid)
+                // 取得できなかった nil も未取得と区別して残す。
+                bundleIDs.updateValue(bundleID, forKey: pid)
+            }
 
             results.append(
                 WindowInfo(

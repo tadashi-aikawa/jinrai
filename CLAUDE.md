@@ -11,7 +11,7 @@ macOS 常駐(メニューバー)のウィンドウ操作ツール。Hammerspoon 
 
 設定は `~/.config/jinrai/config.jsonc`($XDG_CONFIG_HOME 尊重)。機能はセクションの存在で有効化し、`"enabled": false` で設定を残したまま止める(プロファイル適用後の値で判定。止めた機能への遷移キーも `RootConfigBuilder` で閉じる)。`swift run JINRAI --check-config` で読込確認できる。
 
-テストは `Tests/JinraiCoreTests` のみ(= ユニットテストの主戦場は Core 層。Platform / Features はテスト対象外なので実機確認が必要)。`swift build` / `swift test` で回る。
+テストは `Tests/JinraiCoreTests` と `Tests/JinraiPlatformTests`。`swift build` / `swift test` で回る。Platform の macOS API 呼び出しと Features は実機確認が必要。
 
 リリースは GitHub Actions の release.yml(workflow_dispatch、main のみ)→ semantic-release が conventional commits からバージョン算出(v1 までは breaking も minor。feat/build/style/perf → minor、fix/refactor → patch)→ 自己署名(jinrai-dev 固定。TCC 許可の維持のため)で .app を zip 化して Releases へ → `update_tap.sh` が homebrew-tap の cask を更新。アプリ内 Updater は Releases API で新しいバージョンの有無を確かめ、Homebrew なら `brew upgrade` のコマンドを、それ以外はリリースページを案内するだけで、zip の差し替えはしない(判定と文言は `JinraiCore/UpdateCheck.swift`)。
 

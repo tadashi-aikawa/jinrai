@@ -46,5 +46,13 @@ let package = Package(
             ],
             path: "Tests/JinraiCoreTests"
         ),
+        .testTarget(
+            name: "JinraiPlatformTests",
+            dependencies: [
+                "JinraiPlatform",
+                "JinraiCore",
+                .product(name: "Testing", package: "swift-testing"),
+            ]
+        ),
     ]
 )
