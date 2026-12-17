@@ -54,6 +54,13 @@ final class StatusItem {
         )
         updateItem.target = self
         menu.addItem(updateItem)
+        let documentationItem = NSMenuItem(
+            title: "ドキュメントを開く",
+            action: #selector(openDocumentation),
+            keyEquivalent: ""
+        )
+        documentationItem.target = self
+        menu.addItem(documentationItem)
         menu.addItem(displayMirroringSeparator)
         displayMirroringMenuItem.target = self
         menu.addItem(displayMirroringMenuItem)
@@ -105,6 +112,11 @@ final class StatusItem {
 
     @objc private func checkForUpdates() {
         onCheckForUpdates?()
+    }
+
+    @objc private func openDocumentation() {
+        let url = URL(string: "https://tadashi-aikawa.github.io/jinrai/docs/")!
+        NSWorkspace.shared.open(url)
     }
 
     @objc private func openConfigFile() {

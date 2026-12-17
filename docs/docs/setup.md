@@ -182,6 +182,8 @@ JSONC形式のため、コメントと末尾カンマを使用できます。
 設定ファイルは、メニューバーのJINRAIアイコンの`設定ファイルを開く`から開けます。
 設定を変更したら、同じメニューの`設定を再読込`を実行してください。
 
+同じメニューの`ドキュメントを開く`を選ぶと、既定のブラウザで[ドキュメントのトップページ](index.md)が開きます。
+
 `focusBorder`、`windowHints`、`focusBack`、`windowMover`、`areaHints`、`applicationHints`、`displayMirroring`は、それぞれ設定を記述した機能だけが有効になります。
 
 すべての設定項目、デフォルト値、各項目の概要は[全設定](configuration.md)を参照してください。
