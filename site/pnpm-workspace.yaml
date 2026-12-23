@@ -2,6 +2,8 @@
 allowBuilds:
   esbuild: true
 
-# svgo の更新後、上書きなしで css-what がすべて 8.1.0 以上になれば外す
 overrides:
+  # svgo の更新後、上書きなしで css-what がすべて 8.1.0 以上になれば外す
   'css-what@7': 8.1.0
+  # svgo の更新後、上書きなしで domutils がすべて 4.1.0 以上になれば外す
+  'svgo>css-select@6': 7.0.0
